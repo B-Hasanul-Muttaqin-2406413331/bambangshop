@@ -58,12 +58,12 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [x] Commit: `Implement delete function in Subscriber repository.`
     -   [x] Write answers of your learning module's "Reflection Publisher-1" questions in this README.
 -   **STAGE 2: Implement services and controllers**
-    -   [ ] Commit: `Create Notification service struct skeleton.`
-    -   [ ] Commit: `Implement subscribe function in Notification service.`
-    -   [ ] Commit: `Implement subscribe function in Notification controller.`
-    -   [ ] Commit: `Implement unsubscribe function in Notification service.`
-    -   [ ] Commit: `Implement unsubscribe function in Notification controller.`
-    -   [ ] Write answers of your learning module's "Reflection Publisher-2" questions in this README.
+    -   [x] Commit: `Create Notification service struct skeleton.`
+    -   [x] Commit: `Implement subscribe function in Notification service.`
+    -   [x] Commit: `Implement subscribe function in Notification controller.`
+    -   [x] Commit: `Implement unsubscribe function in Notification service.`
+    -   [x] Commit: `Implement unsubscribe function in Notification controller.`
+    -   [x] Write answers of your learning module's "Reflection Publisher-2" questions in this README.
 -   **STAGE 3: Implement notification mechanism**
     -   [ ] Commit: `Implement update method in Subscriber model to send notification HTTP requests.`
     -   [ ] Commit: `Implement notify function in Notification service to notify each Subscriber.`
@@ -85,5 +85,11 @@ This is the place for you to write reflections:
 3. We still need `DashMap` or another thread-safe shared-state mechanism; Singleton alone is not enough. Singleton only answers the question of how many instances of the data store exist, usually one, but it does not automatically make access to that instance safe in a concurrent program. Since this Rust web application can handle multiple requests at the same time, access to the subscriber list must be synchronized. `DashMap` helps solve that concurrency problem. So, Singleton and thread safety are different concerns: Singleton controls instance uniqueness, while `DashMap` provides safe concurrent access.
 
 #### Reflection Publisher-2
+
+1. We need to separate `Service` and `Repository` from the Model because each part has a different responsibility. The model should represent the domain object and its core rules, but persistence logic and use-case orchestration are different concerns. A repository focuses on how data is stored and retrieved, while a service coordinates business flows such as subscribing, unsubscribing, or publishing notifications. This separation follows the Single Responsibility Principle because each module has one clear reason to change. It also supports separation of concerns and makes the code easier to test: model logic can be tested without database details, and service logic can be tested by mocking the repository. In short, splitting them makes the codebase more modular, easier to maintain, and less tightly coupled.
+
+2. If we only used the Model, each model would slowly become "too smart" and handle its own data access, validation, and communication with other models. For example, `Program` might need to know how to find subscribers, build notifications, and store changes. `Subscriber` might need to know how to register itself, remove itself, and maybe even understand notification formats. `Notification` might need to know where subscriber data comes from and when a program event should trigger delivery. As these interactions grow, the models become highly dependent on one another, and a small change in one flow can force changes in multiple models. That would increase coupling, make unit tests harder to isolate, and produce bulky model files that are harder to understand. Instead of having focused domain objects, we would end up with models that mix storage, workflow, and coordination logic all in one place.
+
+3. Yes, I explored Postman more while working on this project, and it is very helpful for testing REST APIs like BambangShop. Postman helps me send HTTP requests quickly without writing a separate client, so I can verify routes such as subscribe, unsubscribe, create product, and list product more efficiently. It is also useful for checking request bodies, headers, status codes, and returned JSON, which makes debugging much faster when an endpoint does not behave as expected. Features I find especially helpful are Collections for organizing endpoint tests, Environment Variables for switching base URLs easily, and the request history for repeating tests during development. I am also interested in the automated test scripts feature because it can help turn manual API checks into repeatable regression tests for future group projects. For larger software engineering projects, Postman looks useful not only for debugging but also for documenting APIs and helping teammates understand how to call each endpoint correctly.
 
 #### Reflection Publisher-3
