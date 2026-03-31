@@ -78,6 +78,12 @@ This is the place for you to write reflections:
 
 #### Reflection Publisher-1
 
+1. In the classic Observer pattern, `Subscriber` is often modeled as an interface because the publisher should be able to notify many different observer implementations through the same contract. In this BambangShop case, a single `Subscriber` struct is enough for now because every subscriber is represented by the same data shape, which is basically just a target URL and name. We are not yet dealing with multiple subscriber behaviors inside the application, so introducing a Rust trait at this stage would add abstraction without clear benefit. A trait would become more useful if we later needed several kinds of subscribers with different update behavior.
+
+2. Because `id` in `Program` and `url` in `Subscriber` are intended to be unique, using a map is more appropriate than using a `Vec`. A `Vec` can still store the data, but uniqueness would need to be checked manually by scanning the whole list each time we insert, update, or delete an item. With a map such as `DashMap`, the unique key is part of the structure itself, so lookup, replacement, and deletion are more direct and better match the requirement. In other words, a `Vec` is possible, but a map is the more suitable data structure for this use case.
+
+3. We still need `DashMap` or another thread-safe shared-state mechanism; Singleton alone is not enough. Singleton only answers the question of how many instances of the data store exist, usually one, but it does not automatically make access to that instance safe in a concurrent program. Since this Rust web application can handle multiple requests at the same time, access to the subscriber list must be synchronized. `DashMap` helps solve that concurrency problem. So, Singleton and thread safety are different concerns: Singleton controls instance uniqueness, while `DashMap` provides safe concurrent access.
+
 #### Reflection Publisher-2
 
 #### Reflection Publisher-3
