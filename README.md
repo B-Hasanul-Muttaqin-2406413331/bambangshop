@@ -65,11 +65,11 @@ You can install Postman via this website: https://www.postman.com/downloads/
     -   [x] Commit: `Implement unsubscribe function in Notification controller.`
     -   [x] Write answers of your learning module's "Reflection Publisher-2" questions in this README.
 -   **STAGE 3: Implement notification mechanism**
-    -   [ ] Commit: `Implement update method in Subscriber model to send notification HTTP requests.`
-    -   [ ] Commit: `Implement notify function in Notification service to notify each Subscriber.`
-    -   [ ] Commit: `Implement publish function in Program service and Program controller.`
-    -   [ ] Commit: `Edit Product service methods to call notify after create/delete.`
-    -   [ ] Write answers of your learning module's "Reflection Publisher-3" questions in this README.
+    -   [x] Commit: `Implement update method in Subscriber model to send notification HTTP requests.`
+    -   [x] Commit: `Implement notify function in Notification service to notify each Subscriber.`
+    -   [x] Commit: `Implement publish function in Program service and Program controller.`
+    -   [x] Commit: `Edit Product service methods to call notify after create/delete.`
+    -   [x] Write answers of your learning module's "Reflection Publisher-3" questions in this README.
 
 ## Your Reflections
 This is the place for you to write reflections:
@@ -93,3 +93,9 @@ This is the place for you to write reflections:
 3. Yes, I explored Postman more while working on this project, and it is very helpful for testing REST APIs like BambangShop. Postman helps me send HTTP requests quickly without writing a separate client, so I can verify routes such as subscribe, unsubscribe, create product, and list product more efficiently. It is also useful for checking request bodies, headers, status codes, and returned JSON, which makes debugging much faster when an endpoint does not behave as expected. Features I find especially helpful are Collections for organizing endpoint tests, Environment Variables for switching base URLs easily, and the request history for repeating tests during development. I am also interested in the automated test scripts feature because it can help turn manual API checks into repeatable regression tests for future group projects. For larger software engineering projects, Postman looks useful not only for debugging but also for documenting APIs and helping teammates understand how to call each endpoint correctly.
 
 #### Reflection Publisher-3
+
+1. In this tutorial, we use the Push model of the Observer Pattern. The publisher actively sends notification data to each subscriber through an HTTP POST request whenever an event happens, such as product creation, deletion, or promotion. The subscriber does not need to ask the publisher whether something changed, because the publisher already pushes the payload directly.
+
+2. If we used the Pull model instead, the main advantage would be a lighter notification message because the publisher could send only a simple signal that something changed, and each subscriber could decide when to request the full product data. That can make the publisher a bit simpler and give subscribers more control over what data they want to fetch. However, for this tutorial case, Pull would also introduce extra complexity because every subscriber would need to make another request back to the publisher after receiving the update signal. That means more network calls, more coordination, and more dependency on the publisher staying available for follow-up reads. In contrast, Push fits this project better because the notification payload is small and the publisher can immediately send all important information in one request.
+
+3. If we did not use multi-threading in the notification process, the publisher would notify subscribers one by one in a blocking sequence. As a result, if one subscriber is slow, unreachable, or takes a long time to respond, the whole notification flow would be delayed. This could also slow down user-facing operations such as creating, deleting, or publishing a product, because the request handler would wait for each subscriber notification to finish before returning a response. In the worst case, one problematic subscriber could reduce the responsiveness of the entire application. By using multi-threading, notifications can be sent concurrently, so one slow subscriber does not hold back the others or significantly delay the main process.
